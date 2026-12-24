@@ -1,0 +1,27 @@
+{
+  "name": "idcapture",
+  "version": "0.1.0",
+  "description": "Mobile-browser ID and selfie capture with live quality feedback (TypeScript, React wrapper)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/gen-fixtures.mjs && vitest run",
+    "build": "node scripts/build.mjs",
+    "e2e": "node scripts/gen-fixtures.mjs && node scripts/build.mjs && node scripts/e2e.mjs",
+    "perf": "node scripts/build.mjs && node scripts/perf.mjs"
+  },
+  "devDependencies": {
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

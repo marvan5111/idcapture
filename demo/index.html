@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>idcapture demo</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#fff}
+#wrap{position:relative;max-width:640px;margin:0 auto}
+video{width:100%;display:block;background:#000}
+#guide{position:absolute;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
+#guide.ok{border-color:#22c55e}
+#msg{padding:12px;text-align:center;min-height:1.5em}
+button{font-size:1rem;padding:.6rem 1rem;margin:.4rem}
+#preview{max-width:100%;display:none}
+#stats{font:12px monospace;color:#9ca3af;padding:8px;white-space:pre-wrap}
+</style></head><body>
+<div id="wrap"><video id="v" playsinline muted></video><div id="guide"></div></div>
+<div id="msg" role="status" aria-live="polite">Tap Start</div>
+<div style="text-align:center"><button id="start">Start camera</button><button id="manual" hidden>Take photo</button></div>
+<div style="text-align:center"><img id="preview" alt="captured"></div>
+<div id="stats"></div>
+<script src="../dist/idcapture.iife.js"></script>
+<script>
+const q = new URLSearchParams(location.search), mode = q.get('mode') || 'id'
+const $ = (id) => document.getElementById(id)
+window.__events = []; window.__result = null; window.__error = null
+const g = IdCapture.defaultGuide(1000, 1000, mode)
+Object.assign($('guide').style, { left: g.x/10 + '%', top: g.y/10 + '%', width: g.w/10 + '%', height: g.h/10 + '%' })
+let cap
+$('start').onclick = async () => {
+  cap = new IdCapture.Capturer({
+    video: $('v'), mode, analysisWidth: +(q.get('aw') || 320), fps: +(q.get('fps') || 4),
+    onFeedback: (f) => { $('msg').textContent = f.message; $('guide').className = f.ok ? 'ok' : ''; window.__events.push({ ok: f.ok, issues: f.issues, ms: cap.lastAnalysisMs, m: f.metrics }) ; $('stats').textContent = JSON.stringify(f.metrics, null, 1) },
+    onCapture: (r) => { window.__result = { type: r.blob.type, size: r.blob.size, width: r.width, height: r.height }; $('preview').src = URL.createObjectURL(r.blob); $('preview').style.display = 'block'; $('msg').textContent = 'Captured' ; cap.stop() },
+  })
+  setTimeout(() => { $('manual').hidden = false }, 12000)
+  try { await cap.start() } catch (e) { window.__error = e.code; $('msg').textContent = IdCapture.cameraMessages[e.code] }
+}
+$('manual').onclick = async () => { const r = await cap.captureNow(); window.__result = { type: r.blob.type, size: r.blob.size, width: r.width, height: r.height, manual: true }; cap.stop() }
+window.__manual = () => $('manual').onclick()
+</script></body></html>
